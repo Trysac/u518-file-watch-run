@@ -48,7 +48,7 @@ fn exit_code_and_working_directory() {
 #[test]
 fn restart_ends_the_old_command_first() {
     let mut runner = Runner::new(&sh("sleep 30"), OnBusy::Restart).unwrap();
-    assert!(runner.submit(&batch(&["a"])).unwrap().is_empty());
+    assert_eq!(runner.submit(&batch(&["a"])).unwrap().len(), 0);
     assert!(runner.is_busy());
     let reports = runner.submit(&batch(&["b"])).unwrap();
     assert_eq!(reports.len(), 1);

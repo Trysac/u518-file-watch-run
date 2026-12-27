@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add `Rules`, `Debouncer`, `Runner` (`OnBusy::Restart`, `Queue`, `Ignore`), a `notify` based `Watcher` and the `file-watch-run` command line.
 - Initial project structure from the factory utility template.

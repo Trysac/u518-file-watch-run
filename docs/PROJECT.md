@@ -2,25 +2,31 @@
 
 ## Objective
 
-Watches files with globs and ignore rules, groups bursts of changes and restarts a command without leaving the old one running
+Watch files with globs and ignore rules, group bursts of changes into batches, and restart a command without leaving the old one running.
 
 ## Scope
 
-- In scope: the public API documented in [README.md](../README.md), documented and tested.
-- Out of scope: anything that needs dependencies or I/O without an accepted ADR.
+- In scope: the public API documented in [README.md](../README.md): glob and gitignore rules, a debouncer that groups events, a runner with the `Restart`, `Queue` and `Ignore` busy policies, a recursive file system watcher, and the `file-watch-run` command line.
+- The library depends only on `notify`, `globset` and `ignore` at run time; `proptest` and `tempfile` are development dependencies.
+
+## Out of scope
+
+- A configuration file.
+- Network file systems.
+- Killing processes that the command detaches from itself.
 
 ## Timeline
 
-| Date | Event |
-|---|---|
+| Date | Event                                                 |
+| ---- | ----------------------------------------------------- |
 | 2026 | Repository created from the factory utility template. |
 
 ## Effort metrics
 
 Measured values only; a value that has not been measured stays "pending measurement".
 
-| Metric | Value |
-|---|---|
-| Tokens (input / output) | pending measurement |
-| Hours (human) | pending measurement |
-| Cost (USD) | pending measurement |
+| Metric                  | Value               |
+| ----------------------- | ------------------- |
+| Tokens (input / output) | 519060 / 64034      |
+| Hours (human)           | pending measurement |
+| Cost (USD)              | 0.5689              |

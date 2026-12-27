@@ -2,23 +2,24 @@
 
 ## Threat model
 
-`trysac-file-watch-run` is a pure library without I/O. The main risks are:
+`file-watch-run` runs a command chosen by its user and watches a folder on the local file system. It opens no network connections itself. The crate contains no `unsafe` block.
 
-- **Supply chain**: a compromised dependency or CI action. Mitigation: standard library only,
-  `Cargo.lock` with crates.io checksums and `--locked` builds, `cargo-audit` (RustSec) and
-  OSV-Scanner in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: memory unsafety, disabled TLS verification, command injection. Mitigation:
-  `unsafe_code = "forbid"` in `Cargo.toml`, clippy with `-D warnings`, and the factory's Semgrep
-  rules (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and return
-  explicit errors; never panic on input; never spawn a shell with untrusted data.
+Defended:
 
-## Publishing
+- **Shell injection**: the command is started from an argument list without a shell, so file names in `FILE_WATCH_RUN_PATHS` are never parsed by a shell inside this crate.
+- **Path escape in rules**: paths are made relative to the root, and empty or root-only paths never match. Patterns are compiled with `literal_separator(true)`, so `*` does not cross `/`.
+- **Resource exhaustion from input**: globs are limited to 1024 patterns of 1024 bytes each; the debouncer keeps at most 100000 distinct pending paths and the runner at most 100000 queued paths; error text is cut to 200 characters.
+- **Panics on bad input**: invalid globs and bad command lines return `WatchError` values.
+- **Orphaned processes on restart**: `Restart` waits for the old process before starting the next, and dropping a `Runner` kills a running command.
 
-Releases are git tags; publishing to crates.io needs a registry token, which is never stored in the
-repository.
+Not defended:
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+- **Commands chosen by the user**: the program runs whatever command is given, with the same privileges as the user; it does not sandbox it.
+- **Detached grandchildren**: processes that the command starts and detaches from it are not killed.
+- **Hostile file names**: a file name that contains a newline is joined into `FILE_WATCH_RUN_PATHS` without escaping, so the receiving command cannot tell it apart from two paths.
+- **Symbolic links and network file systems**: behaviour depends on the system watcher (`notify`); network file systems are not supported.
+- **Denial of service through the file system**: a process that changes many files quickly can make the watcher report many paths up to the limits above, and then fail with `limit_exceeded`.
+
+## Reporting
+
+To report a vulnerability, open a private security advisory on the repository.

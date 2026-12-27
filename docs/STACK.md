@@ -4,21 +4,14 @@
 
 | Tool | Why |
 |---|---|
-| Rust stable, edition 2024 | `rust-version` 1.88; one toolchain covers build, test, docs and format. |
-| Cargo + Cargo.lock | Built-in dependency management with crates.io checksums; gates build with `--locked`. |
-| rustfmt + clippy | The canonical formatter and linter (`all` and `pedantic`, `-D warnings`). |
-| cargo test + proptest | Integration, doc and property-based tests. |
-| cargo-llvm-cov | Line coverage from rustc's own instrumentation; runs on Linux, Windows and in containers. |
-| cargo-audit | RustSec advisories for every crate in `Cargo.lock`. |
-| Semgrep CE + OSV-Scanner | The factory's own rules; OSV advisories over `Cargo.lock`. |
-| gitleaks | Secret scanning locally and in CI. |
-| GitHub Actions + Dependabot | Thin CI wrapper over the local gates; weekly dependency updates. |
+| Rust, edition 2024 | The language of the crate; the library uses only the standard library plus the crates below. |
+| notify 8 | Cross-platform file system watcher used by `Watcher`. |
+| globset 0.4 | Compiles include and exclude globs with `literal_separator`. |
+| ignore 0.4 | Reads `.gitignore` rules of the root. |
+| proptest 1 (dev) | Property test comparing the debouncer with a reference model. |
+| tempfile 3 (dev) | Temporary folders for the file system tests. |
+| cargo test, clippy | Tests, doc tests and lint with warnings denied. |
 
 ## Discarded
 
-| Tool | Why not |
-|---|---|
-| cargo-tarpaulin | Its default engine needs ptrace (a seccomp change in Docker); llvm-cov does not. |
-| cargo-deny | cargo-audit covers advisories; licenses and bans can be added via ADR. |
-| cargo-fuzz | Needs nightly Rust; add a `fuzz/` target via ADR when a parser warrants it. |
-| Makefile / shell scripts for gates | Not portable to Windows; the gates are a Rust program in `scripts/check`. |
+No alternative tools are recorded for this crate.

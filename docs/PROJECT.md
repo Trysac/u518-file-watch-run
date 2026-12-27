@@ -6,7 +6,7 @@ Watch files with globs and ignore rules, group bursts of changes into batches, a
 
 ## Scope
 
-- In scope: the public API documented in [README.md](../README.md): glob and gitignore rules, a debouncer that groups events, a runner with the `Restart`, `Queue` and `Ignore` busy policies, a recursive file system watcher, and the `trysac-file-watch-run` command line.
+- In scope: the public API documented in [README.md](../README.md): glob and gitignore rules, a debouncer that groups events, a runner with the `Restart`, `Queue` and `Ignore` busy policies, a recursive file system watcher, and the `file-watch-run` command line.
 - The library depends only on `notify`, `globset` and `ignore` at run time; `proptest` and `tempfile` are development dependencies.
 
 ## Out of scope

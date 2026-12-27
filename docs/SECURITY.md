@@ -2,7 +2,7 @@
 
 ## Threat model
 
-`trysac-file-watch-run` runs a command chosen by its user and watches a folder on the local file system. It opens no network connections itself. The crate contains no `unsafe` block.
+`file-watch-run` runs a command chosen by its user and watches a folder on the local file system. It opens no network connections itself. The crate contains no `unsafe` block.
 
 Defended:
 

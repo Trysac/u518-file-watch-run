@@ -11,7 +11,7 @@ use crate::rules::Rules;
 use crate::runner::{OnBusy, RunReport, Runner};
 use crate::watcher::Watcher;
 
-const USAGE: &str = "usage: trysac-file-watch-run [--glob GLOB]... [--ignore GLOB]... [--no-gitignore] [--root DIR] [--debounce MS] [--max-wait MS] [--on-busy restart|queue|ignore] [--max-runs N] -- COMMAND [ARGS]...";
+const USAGE: &str = "usage: file-watch-run [--glob GLOB]... [--ignore GLOB]... [--no-gitignore] [--root DIR] [--debounce MS] [--max-wait MS] [--on-busy restart|queue|ignore] [--max-runs N] -- COMMAND [ARGS]...";
 
 struct Options {
     globs: Vec<String>,

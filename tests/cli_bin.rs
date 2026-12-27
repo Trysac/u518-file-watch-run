@@ -2,7 +2,7 @@
 
 use std::process::Command;
 
-const BIN: &str = env!("CARGO_BIN_EXE_trysac-file-watch-run");
+const BIN: &str = env!("CARGO_BIN_EXE_file-watch-run");
 
 #[test]
 fn exits_2_when_no_command_is_given() {

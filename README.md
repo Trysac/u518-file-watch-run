@@ -12,12 +12,12 @@ The package is not published; install the executable from the repository:
 cargo install --git https://github.com/Trysac/u518-file-watch-run
 ```
 
-The executable is named `trysac-file-watch-run`. As a library, add the repository as a git dependency; the library name is `file_watch_run`.
+The executable is named `file-watch-run`. As a library, add the repository as a git dependency; the library name is `file_watch_run`.
 
 ## Usage
 
 ```sh
-trysac-file-watch-run --glob 'src/**' --ignore 'target/**' --on-busy restart -- cargo test
+file-watch-run --glob 'src/**' --ignore 'target/**' --on-busy restart -- cargo test
 ```
 
 The program prints one line per run (`run 1: exit 0`, `run 1: killed` or `run 1: signal`). It exits 0 on success, 1 on a runtime failure and 2 on a usage error such as a missing command after `--`. The command is started without a shell and receives `FILE_WATCH_RUN_PATHS`, the changed paths joined by newlines.

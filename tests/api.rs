@@ -239,6 +239,17 @@ fn real_watcher_sees_a_written_file() {
         }
     }
     assert_eq!(got.unwrap().paths, strings(&["a.txt"]));
+    // One write must yield one batch: no second batch naming a.txt in a further wait.
+    let quiet_until = Instant::now() + Duration::from_secs(1);
+    while Instant::now() < quiet_until {
+        if let Some(batch) = watcher.next_batch(ms(100)).unwrap() {
+            assert!(
+                !batch.paths.iter().any(|p| p == "a.txt"),
+                "second batch for a.txt: {:?}",
+                batch.paths
+            );
+        }
+    }
 }
 
 #[test]

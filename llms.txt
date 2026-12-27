@@ -1,16 +1,15 @@
 # file-watch-run
 
-> Watches files with globs and ignore rules, groups bursts of changes and restarts a command without leaving the old one running Rust crate `trysac-file-watch-run`, library `file_watch_run`, MIT licensed,
-> Rust >= 1.88 (edition 2024), standard library only.
+> Watches files with globs and ignore rules, groups bursts of changes and restarts a command without leaving the old one running. Rust crate `trysac-file-watch-run`, library `file_watch_run`, MIT licensed, standard library plus notify, globset and ignore.
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
-- [Architecture](docs/ARCHITECTURE.md): shape of the crate and its public API
-- [Testing](docs/TESTING.md): how to run and extend the tests
+- [README](README.md): problem, install, usage example, public API, errors and limits
+- [Architecture](docs/ARCHITECTURE.md): modules of the crate and how they interact
+- [Testing](docs/TESTING.md): test files and how to run them
+- [Security](docs/SECURITY.md): threat model and limits
 
 ## Optional
 
-- [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [Stack](docs/STACK.md): crates used
+- [Project](docs/PROJECT.md): objective, scope and effort metrics

@@ -1,31 +1,14 @@
 # Architecture
 
-## Purpose
+`file_watch_run` is split by responsibility:
 
-`trysac-file-watch-run` is a small, dependency-free Rust library: Watches files with globs and ignore rules, groups bursts of changes and restarts a command without leaving the old one running
+- `rules`: include and exclude globs (globset) and the `.gitignore` of the root (ignore), over root-relative paths with `/` separators. The compiled rules are built once and cached; invalid globs never match.
+- `debounce`: a pure state machine. `push(path, kind, now)` and `poll(now)` receive the time as a `Duration`, so the code never reads a clock. Times are durations since an origin chosen by the caller. A path created and removed inside one window is dropped; a path removed, created and removed again is reported as removed. The pending set is capped.
+- `watcher`: the `notify` recursive watcher. It filters events with `Rules`, skips directories for create and modify events, turns a modify of a missing path into a removal, feeds the debouncer with real elapsed time and returns `Batch` values from `next_batch(timeout)`.
+- `runner`: starts the command from an argument list (no shell) with `FILE_WATCH_RUN_PATHS` set. `Restart` kills the old process and waits for it before starting the next, so two copies are not left running. `Queue` merges paths into a sorted set that runs once the current process ends. `Ignore` drops the batch. Dropping a `Runner` kills a running command.
+- `cli`: `run(args, stdin, stdout, stderr) -> i32`. The main loop waits 50 ms for a batch, submits it to the runner, polls for finished runs and prints one line per run. `--max-runs` stops the loop after that many finished runs.
+- `src/main.rs`: a thin wrapper that collects the arguments and calls `cli::run`.
 
-## Shape
+Public re-exports are in `src/lib.rs`: `Batch`, `Debouncer`, `EventKind`, `WatchError`, `Rules`, `ENV_PATHS`, `OnBusy`, `RunReport`, `Runner` and `Watcher`.
 
-```text
-caller code --> crate file_watch_run (src/lib.rs)
-                    |
-                    +-- pure functions, no I/O, no global mutable state
-                    +-- private modules under src/ (optional)
-```
-
-- **Public API**: every `pub` item reachable from `src/lib.rs`. Private modules and `pub(crate)` items
-  may change without a major version.
-- **Errors**: invalid input returns `Err` with the crate's `Error` enum (`#[non_exhaustive]`, so new
-  variants are not breaking). The library never panics on input, prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept a trait (`std::io::Read` or a small custom
-  one) instead of opening resources, and record the choice in an ADR.
-- **Safety**: `unsafe` code is forbidden by the crate's lints.
-
-## Quality contract
-
-`scripts/check` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+Limits: 1024 glob patterns of at most 1024 bytes each, 100000 pending or queued paths, error messages cut to 200 characters. Processes that the command starts and that detach from it are not killed.
